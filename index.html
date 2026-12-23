@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=pricecheck1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MobileApplication","name":"Tallymade: Handmade Pricing","operatingSystem":"iOS, Android","applicationCategory":"BusinessApplication","url":"https://tallymade.app/","image":"https://tallymade.app/assets/icon-512.png","description":"Pricing app for handmade sellers: recipe costing by weight, your time, and Etsy or card-reader fees in one suggested price.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Prime Quantum Studios"},"sameAs":["https://apps.apple.com/app/id6823324719","https://play.google.com/store/apps/details?id=com.primequantumstudios.tallymade"]}
 </script>
@@ -46,6 +46,7 @@
         <span class="eyebrow rv">Pricing app for makers</span>
         <h1 id="h1" class="rv d1">Know what every piece <span class="hl">really earns.</span></h1>
         <p class="lead rv d2">Cost your recipe by weight, add your time, and take out Etsy or card-reader fees. Tallymade shows the price that actually pays you, and what you earn for each hour of work.</p>
+        <a class="btn rv d2 pc-jump" href="#try">Check my price for free</a>
         <div class="badges rv d3" data-badges>
           <a class="as" href="https://apps.apple.com/app/id6823324719"><img src="assets/appstore.svg" alt="Download on the App Store" width="156" height="52"></a>
           <a class="gp" href="https://play.google.com/store/apps/details?id=com.primequantumstudios.tallymade&amp;referrer=utm_source%3Dtallymade.app%26utm_medium%3Dwebsite"><img src="assets/gplay.png" alt="Get it on Google Play" width="196" height="76"></a>
@@ -115,9 +116,13 @@
       <div class="sec-head">
         <span class="eyebrow rv">Free price check</span>
         <h2 id="try-h" class="rv d1">What does one piece really pay you?</h2>
-        <p class="lead rv d2">Three numbers, no sign-up. Nothing you type leaves this page.</p>
+        <p class="lead rv d2">Enter three numbers or try the example. No sign-up. Your figures stay on this page.</p>
       </div>
       <form class="pcheck rv d2" id="pcheck" novalidate onsubmit="return false">
+        <div class="pc-demo" hidden>
+          <button type="button" id="pc-example" class="btn ghost" aria-controls="pcheck">Try a £12 candle on Etsy UK</button>
+          <small id="pc-example-note" hidden>Example using £5 supplies, 20 minutes and £15 an hour. Edit any number.</small>
+        </div>
         <div class="pc-grid">
           <label class="pc-f pc-wide"><span>Where you sell it</span>
             <select id="pc-ch">
@@ -135,18 +140,22 @@
         <div class="pc-out">
           <div class="pc-res" data-pc="empty"><p class="pc-hint">Fill in all three boxes (time must be more than 0) to see what you keep.</p></div>
           <div class="pc-res" data-pc="done" hidden>
-            <div class="pc-big"><span>You keep</span><b id="pc-keep" class="tnum">£0.00</b><span>a piece</span></div>
+            <div class="pc-big"><span>You keep</span><b id="pc-keep" class="tnum">£0.00</b><span>per piece before your pay</span></div>
             <div class="pc-big"><span>Your time earns</span><b id="pc-hour" class="tnum">£0.00</b><span>an hour</span></div>
           </div>
+          <label id="pc-rate-wrap" class="pc-f pc-wage" hidden>
+            <span>Your hourly pay (optional)</span>
+            <span class="pc-in"><i data-cur aria-hidden="true">£</i><input id="pc-rate" inputmode="decimal" autocomplete="off" placeholder="Enter a rate"></span>
+          </label>
           <p class="pc-say" id="pc-say" aria-live="polite" aria-atomic="true"></p>
         </div>
-        <p class="pc-note">Before tax, after the selling fees and your supplies. It leaves out postage, ads and running costs like electricity, so the real figure is usually lower. Etsy UK includes 20% VAT on Etsy's fees, as charged to sellers who are not VAT registered. Fee rates: Etsy and Square's published rates, checked October and November 2026.</p>
+        <p class="pc-note">Estimates exclude postage, ads, stall fees, overheads and tax. <span id="pc-terms">Etsy UK assumes one item, no VAT ID, a 15p listing fee and 20% VAT on fees. The sterling listing fee varies.</span> Rates checked Oct–Nov 2026. Check your own rates.</p>
       </form>
       <div class="pc-next rv d3">
-        <p><b>Is that enough?</b> Tallymade tells you the price that pays you what you want, for every product, and updates them all when your supplies cost more. Free for your first 3 products.</p>
+        <p><b>What price would cover your time and leave a profit?</b> Set your hourly pay and target margin in Tallymade. Update a supply cost once to reprice every product that uses it. Your first 3 products are free. Pro lets you compare channels side by side and export a PDF price list.</p>
         <div class="badges" data-badges style="justify-content:center">
           <a class="as" href="https://apps.apple.com/app/id6823324719"><img src="assets/appstore.svg" alt="Download on the App Store" width="156" height="52" loading="lazy"></a>
-          <a class="gp" href="https://play.google.com/store/apps/details?id=com.primequantumstudios.tallymade&amp;referrer=utm_source%3Dtallymade.app%26utm_medium%3Dpricecheck"><img src="assets/gplay.png" alt="Get it on Google Play" width="196" height="76" loading="lazy"></a>
+          <a class="gp" href="https://play.google.com/store/apps/details?id=com.primequantumstudios.tallymade&amp;referrer=utm_source%3Dtallymade.app%26utm_medium%3Dpricecheck%26utm_campaign%3Dpricecheck_v1"><img src="assets/gplay.png" alt="Get it on Google Play" width="196" height="76" loading="lazy"></a>
         </div>
       </div>
     </div>
@@ -302,6 +311,6 @@
   </div>
 </footer>
 
-<script src="assets/main.js" defer></script>
+<script src="assets/main.js?v=pricecheck1" defer></script>
 </body>
 </html>

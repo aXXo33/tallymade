@@ -127,14 +127,38 @@
       GBP: new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }),
       USD: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
     };
+    var sample = $('#pc-example'), wage = $('#pc-rate');
+    var fields = ['#pc-price', '#pc-sup', '#pc-min', '#pc-rate'];
+    var amounts = ['12', '5', '20', '15'];
+    var inExample = false;
+    function untouched() {
+      return fields.every(function (id, i) { return $(id).value === amounts[i]; });
+    }
+    function blank() {
+      return fields.every(function (id) { return $(id).value === ''; });
+    }
+    var details = {
+      'etsy-uk': $('#pc-terms').textContent,
+      'etsy-us': 'Etsy US assumes one item and excludes fees on sales tax.',
+      'square-uk': 'Square assumes a UK card presented in person.',
+      'square-us': 'Square assumes a US in-person card payment.'
+    };
     var pcRun = function () {
+      clearTimeout(pcT);
+      if (!untouched()) inExample = false;
+      $('.pc-demo', pcForm).hidden = !blank() && !inExample;
+      sample.textContent = inExample ? 'Clear example' : 'Try a £12 candle on Etsy UK';
+      $('#pc-example-note').hidden = !inExample || PC[$('#pc-ch').value].c !== 'GBP';
+      $('#pc-terms').textContent = details[$('#pc-ch').value] || 'Cash assumes no payment fee.';
       var ch = PC[$('#pc-ch').value] || PC['etsy-uk'], f = fmts[ch.c];
       $$('[data-cur]', pcForm).forEach(function (el) { el.textContent = ch.c === 'GBP' ? '£' : '$'; });
       var unit = ch.c === 'GBP' ? 'pounds' : 'dollars';
       $('#pc-price').setAttribute('aria-label', 'Your price, one piece, in ' + unit);
       $('#pc-sup').setAttribute('aria-label', 'Supplies for one piece, in ' + unit);
       var price = num('#pc-price'), sup = num('#pc-sup'), min = num('#pc-min');
-      var ready = price > 0 && sup >= 0 && min > 0;
+      var ready = isFinite(price) && isFinite(sup) && isFinite(min) && price > 0 && sup >= 0 && min > 0;
+      $('#pc-rate-wrap').hidden = !ready && wage.value === '';
+      wage.setAttribute('aria-label', 'Your hourly pay in ' + unit + ' (optional)');
       $('[data-pc=empty]', pcForm).hidden = ready;
       $('[data-pc=done]', pcForm).hidden = !ready;
       pcForm.classList.toggle('loss', false);
@@ -142,9 +166,24 @@
       if (!ready) { $('#pc-say').textContent = ''; return; }
       var keep = price - (price * ch.p / 100 + ch.f) - sup;
       var hour = keep / (min / 60);
-      tween($('#pc-keep'), keep, function (v) { return f.format(v); });
-      if (keep < 0) { $('#pc-hour').setAttribute('data-v', 0); $('#pc-hour').textContent = f.format(0); } else tween($('#pc-hour'), hour, function (v) { return f.format(v); });
+      $('#pc-keep').textContent = f.format(keep);
+      $('#pc-hour').textContent = f.format(Math.max(0, hour));
       var say = $('#pc-say');
+      if (wage.value.trim() !== '') {
+        var rate = num('#pc-rate');
+        if (!isFinite(rate) || rate < 0 || !/^(?:[0-9]+(?:[.,][0-9]{1,2})?|[.,][0-9]{1,2})$/.test(wage.value.trim())) {
+          say.textContent = 'Enter an hourly pay amount such as 15 or 15.50, or leave it blank.';
+          return;
+        }
+        var pay = rate * min / 60;
+        var after = keep - pay;
+        pcForm.classList.toggle('loss', after <= -0.005);
+        pcForm.classList.toggle('low', Math.abs(after) < 0.005);
+        var remaining = Math.abs(after) < 0.005 ? 'about ' + f.format(0) + ' left'
+          : f.format(Math.abs(after)) + (after < 0 ? ' short' : ' left');
+        say.textContent = 'Allow ' + f.format(pay) + ' for your time. ' + (after <= -0.005 ? 'You are ' : 'You have ') + remaining + ' per piece before other costs.';
+        return;
+      }
       if (keep < 0) {
         pcForm.classList.toggle('loss', true);
         say.textContent = 'At this price you lose ' + f.format(-keep) + ' on every one you sell.';
@@ -156,7 +195,22 @@
       }
     };
     var pcT, pcQ = function () { clearTimeout(pcT); pcT = setTimeout(pcRun, 400); };
-    ['#pc-ch', '#pc-price', '#pc-sup', '#pc-min'].forEach(function (id) {
+    sample.addEventListener('click', function () {
+      // Do not overwrite a maker's data, even during an input debounce.
+      if (inExample && untouched()) {
+        fields.forEach(function (id) { $(id).value = ''; });
+        inExample = false;
+        pcRun();
+        $('#pc-price').focus();
+      } else if (blank()) {
+        $('#pc-ch').value = 'etsy-uk';
+        fields.forEach(function (id, i) { $(id).value = amounts[i]; });
+        inExample = true;
+        pcRun();
+        $('.pc-out', pcForm).scrollIntoView({ block: 'center', behavior: reduce ? 'instant' : 'smooth' });
+      }
+    });
+    ['#pc-ch'].concat(fields).forEach(function (id) {
       $(id).addEventListener('input', pcQ);
       $(id).addEventListener('change', pcRun);
     });
